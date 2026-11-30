@@ -22,8 +22,9 @@ button{color:var(--plum)}
 .skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .skip:focus{position:absolute;z-index:10;background:var(--paper);padding:10px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:clamp(22px,2.4vw,38px) 0;border-bottom:1px solid var(--plum)}
-.head img{width:clamp(185px,19vw,268px);display:block}
-.head nav{display:flex;gap:clamp(22px,3vw,48px);font-family:var(--serif)}
+.head > a{flex:0 1 clamp(310px,26vw,360px);min-width:0}
+.head img{width:100%;display:block}
+.head nav{display:flex;flex:none;gap:clamp(22px,3vw,48px);font-family:var(--serif)}
 .head nav a,.foot a{text-decoration:none}
 .head nav a{padding-block:.35em}
 .head nav a:hover,.foot a:hover{text-decoration:underline}
@@ -48,7 +49,7 @@ button{color:var(--plum)}
 .about{border-top:1px solid var(--line);padding-top:26px}
 .mission-intro{max-width:48ch}
 .foot{border-top:1px solid var(--plum);margin-top:clamp(42px,6vw,90px);padding-block:22px 30px;display:flex;align-items:center;justify-content:space-between;color:var(--soft);}
-.foot img{display:block;width:150px}
+.foot img{display:block;width:calc(clamp(175px,18vw,200px) / var(--layout-scale));max-width:100%}
 
 /* Scale the complete two-column composition together, including the swan. */
 @media screen and (min-width:651px) {
@@ -60,7 +61,7 @@ button{color:var(--plum)}
 }
 
 @media(max-width:650px){.head{padding:18px 0;gap:12px}
-.head img{width:clamp(140px,40vw,200px)}
+.head > a{flex-basis:clamp(170px,51vw,250px)}
 .head nav{gap:16px}
 .hero{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:16px 0 24px}
 .hero h1 br.first{display:none}
