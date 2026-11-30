@@ -34,9 +34,9 @@ button{color:var(--plum)}
 
 .scene{position:relative;width:100%;margin-inline:auto;aspect-ratio:832/590;overflow:hidden}
 
-.scene video,.scene canvas,.scene img{position:absolute;left:0;top:-6.440678%;display:block;width:100%;height:106.440678%;object-fit:contain}
+.scene video,.scene img{position:absolute;left:0;top:-6.440678%;display:block;width:100%;height:106.440678%;object-fit:contain}
 
-.scene video{opacity:0;pointer-events:none}
+.scene video{pointer-events:none}
 
 .study figcaption{border-top:1px solid var(--line);margin-top:2px;padding:10px 0;color:var(--soft)}
 .caption{font-family:var(--serif);font-style:italic;line-height:1.35}
