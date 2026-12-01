@@ -114,7 +114,7 @@ button{color:var(--plum)}
 
 .head img, .foot img { height: auto; }
 
-.contact {
+.team, .contact {
   border-top: 1px solid var(--line);
   padding-top: 26px;
 }
@@ -147,6 +147,23 @@ button{color:var(--plum)}
   font-family: var(--serif);
 }
 .contact-form button:hover { background: var(--ink); }
+.team-portraits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: clamp(16px, 3vw, 44px);
+}
+.team-portraits img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: left center;
+  border-radius: 50%;
+}
+.team-portraits .patrick-portrait { object-position: right center; }
+.team-portraits figcaption { margin-top: .7em; text-align: center; }
+.team-portraits figcaption p { margin-top: .15em; color: var(--soft); }
 @media (max-width: 450px) {
   .head { flex-direction: column; align-items: flex-start; gap: .5em; }
   .head > a { flex-basis: auto; width: min(100%, 230px); }
