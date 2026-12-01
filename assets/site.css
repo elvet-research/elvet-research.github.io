@@ -118,35 +118,6 @@ button{color:var(--plum)}
   border-top: 1px solid var(--line);
   padding-top: 26px;
 }
-.contact-form {
-  display: grid;
-  gap: 1em;
-  width: 100%;
-  max-width: 48ch;
-  min-width: 0;
-  font-family: "Times New Roman", Times, serif;
-}
-.contact-form label { display: grid; gap: .3em; }
-.contact-form input, .contact-form textarea {
-  width: 100%;
-  padding: .45em .65em;
-  border: 1px solid var(--soft);
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-}
-.contact-form textarea { resize: vertical; }
-.contact-form textarea:focus-visible { outline: 3px solid #986239; outline-offset: 4px; }
-.contact-form button {
-  justify-self: start;
-  padding: .5em 1.2em;
-  border: 1px solid var(--plum);
-  background: var(--plum);
-  color: var(--paper);
-  font-family: var(--serif);
-}
-.contact-form button:hover { background: var(--ink); }
 .team-portraits {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 220px));
