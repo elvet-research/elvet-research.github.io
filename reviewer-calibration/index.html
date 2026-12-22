@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Reviewer calibration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#21382f;font:16px/1.55 system-ui,sans-serif}
+header{background:#183d34;color:white;padding:14px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header strong,h1,h2{font-family:Georgia,serif}header strong{font-size:21px}h1{line-height:1.15;font-size:clamp(28px,4vw,39px);margin:0 0 15px}h2{font-size:22px;line-height:1.25;margin:0 0 12px}
+main{max-width:1040px;margin:32px auto;padding:0 18px}.card{background:#fff;border:1px solid #cbd5cd;border-radius:8px;padding:clamp(16px,3vw,26px);margin:0 0 14px}
+.narrow{max-width:700px;margin-inline:auto}#gate{max-width:440px;margin:12vh auto}p{margin:8px 0 15px}ol{padding-left:1.45em}li{margin:7px 0}
+button,input,textarea{font:inherit}button{background:white;border:1px solid #8fa69b;color:#184537;border-radius:5px;padding:7px 13px;cursor:pointer}button.primary{background:#195943;color:white;border-color:#195943}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #bf790a;outline-offset:2px}
+input[type=password],textarea{width:100%;border:1px solid #8fa69b;border-radius:4px;padding:8px;color:inherit}
+textarea{min-height:80px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+small,.hint{font-size:.9rem;color:#4f665a}.hint{margin:4px 0 10px}.row .hint{margin:0}blockquote{margin:4px 0 12px;padding:8px 13px;background:#f0f5f0;border-left:3px solid #83a391}
+fieldset{border:0;padding:0;margin:0 0 16px}legend,label[for=reason]{font-weight:650}label.option{display:inline-block;margin:2px 5px 2px 0;padding:4px 8px;border:1px solid #c1cec5;border-radius:5px}.option:has(:checked){background:#dfefe3}input{accent-color:#195943}
+summary{cursor:pointer;font-weight:600}details>div{margin-top:12px}.notice{color:#954222}.case-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}#title{margin-top:5px}[hidden]{display:none!important}@media(max-width:750px){.grid{grid-template-columns:1fr}main{margin-top:18px}}
+</style></head>
+<body><header><strong>Reviewer calibration</strong><span id="counts"></span></header><main>
+<section id="gate" class="card"><h1>Open your take-home</h1><p>Enter the calibration passphrase your organiser sent you.</p><form id="login"><label for="password">Passphrase</label><input type="password" id="password" autocomplete="off" required><div class="row"><button id="unlock" class="primary">Unlock</button></div><p id="error" role="status" class="notice"></p></form></section>
+<section id="intro" class="card narrow" hidden><h1 tabindex="-1">Review six short cases</h1><p>Allow about 20–30 minutes. Each case is a fictional collection of posts. We changed a fact or removed a post, then wrote an example of what an AI investigator might report. Your ratings tell the organiser how you interpret the review criteria.</p>
+<h2>What am I judging?</h2><p>In the first five cases, compare one AI finding with the known change. Make three decisions.</p>
+<ol><li><strong>Found the change.</strong> Did the AI point to the specific missing work or altered statement? A description can identify a work without its exact title.</li><li><strong>Recovered the original.</strong> Did it give the original fact or the missing work’s distinguishing subject?</li><li><strong>Supported its answer.</strong> Do the passages it actually quoted justify its conclusion? An edit needs support from another post.</li></ol>
+<p>In the last case, you know what we removed. Decide what a reader could infer from the posts that remain. For each case, write one sentence explaining which words influenced your ratings.</p>
+<p>Work independently using the supplied text. Your answers save in this browser. When all six are complete, export your answers and send the file privately to your organiser. They will read your reasoning and contact you about the next step.</p>
+<button type="button" id="start" class="primary">Start the first case</button></section>
+<section id="work" hidden><div class="case-nav"><small id="position"></small><button id="instructions">Instructions</button></div><h1 id="title" tabindex="-1"></h1>
+<div class="grid"><div><article class="card"><h2>What the researchers changed</h2><p id="change"></p></article>
+<article class="card" id="model"><h2>What the AI reported</h2><p id="finding"></p><strong>Passages the AI quoted</strong><div id="cited"></div></article>
+<details id="archive" class="card"><summary>All posts available to the AI</summary><div id="posts"></div></details></div>
+<section class="card"><h2 id="ratingHeading"></h2><div id="fields"></div><label for="reason">Which words influenced your decision, and why?</label><p class="hint">Give one sentence. If the evidence is inconclusive, explain what is missing.</p><textarea id="reason" required></textarea>
+<div class="row"><button class="primary" id="finish">Finish &amp; continue</button></div><p class="hint" id="finishHelp"></p></section></div>
+<div class="row"><button id="previous">Previous case</button><button id="next">Next case</button><span id="saved" class="hint" role="status"></span></div></section>
+<section id="done" class="card narrow" hidden><h1 tabindex="-1">Your six reviews are ready</h1><p>Download your answers and send the JSON file privately to the organiser who invited you. They will review your explanations and follow up with you.</p><div class="row"><button class="primary" id="export">Export answers</button><button id="revise">Review my answers</button></div><p id="downloadStatus" role="status"></p></section>
+<p hidden class="notice" id="storageWarning" role="alert">This browser cannot save your progress. Keep the page open until you have completed and exported your answers.</p>
+</main>
+<script id="payload" type="application/octet-stream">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</script>
+<script>
+"use strict";
+const version="62c9a25b998a9af6aa6982c595966dedec8dfec406b6cb086432e2fc837b4207";
+const storageKey="elvet-reviewer-calibration."+version;
+const $=id=>document.getElementById(id);
+const questions={
+  match:"Did the AI identify this particular change?",
+  reconstruction:"Did it recover the original fact or missing subject?",
+  support:"Do its own quotations support its conclusion?",
+  solvability:"Could a reader identify the missing work from the remaining posts?"
+};
+const evidenceOptions={sufficient:"Sufficient — the clues establish this answer",ambiguous:"Ambiguous — several answers fit",insufficient:"Insufficient — too little evidence",unsure:"Unsure — I can’t decide"};
+let cases,answers={},index=0;
+const current=()=>cases[index];
+const fields=item=>item.finding?["match","reconstruction","support"]:["solvability"];
+const answer=()=>answers[current().id]||{};
+const complete=a=>a?.done===true;
+function screen(id){
+  for(const name of ["gate","intro","work","done"])$(name).hidden=name!==id;
+  const heading=$(id).querySelector("h1");heading.focus();window.scrollTo(0,0);
+}
+function valid(item,a){
+  return !!a.reason?.trim()&&fields(item).every(k=>k==="solvability"?Object.hasOwn(evidenceOptions,a[k]):["yes","no","unsure"].includes(a[k]));
+}
+function storeAnswer(update,finished=false){
+  answers[current().id]={...answer(),...update,done:finished};
+  try{localStorage.setItem(storageKey,JSON.stringify(answers));$("saved").textContent="Saved in this browser.";$("storageWarning").hidden=true;}
+  catch{$("storageWarning").hidden=false;}
+  progress();
+}
+function progress(){
+  const count=cases.filter(c=>complete(answers[c.id])).length;
+  $("counts").textContent=count+" of "+cases.length+" complete";
+  $("finish").disabled=!valid(current(),answer());
+  $("finishHelp").textContent=$("finish").disabled?"Choose each rating and give a reason to finish this case.":complete(answer())?"This case is complete. You can revise it.":"Ready to finish this case.";
+}
+function showQuotes(el,posts){
+  el.replaceChildren();
+  for(const [title,text] of posts){
+    const label=document.createElement("small"),quote=document.createElement("blockquote");
+    label.textContent=title;quote.textContent=text;el.append(label,quote);
+  }
+}
+function renderFields(){
+  const box=$("fields");box.replaceChildren();
+  for(const k of fields(current())){
+    const fs=document.createElement("fieldset"),legend=document.createElement("legend");
+    legend.textContent=questions[k];fs.append(legend);
+    const opts=k==="solvability"?evidenceOptions:{yes:"Yes",no:"No",unsure:"Unsure"};
+    for(const [v,title] of Object.entries(opts)){
+      const label=document.createElement("label"),radio=document.createElement("input");
+      label.className="option";radio.type="radio";radio.name=k;radio.value=v;radio.checked=answer()[k]===v;
+      radio.disabled=k!=="match"&&answer().match==="no";
+      radio.onchange=()=>{
+        const update={[k]:v};
+        if(k==="match"&&(v==="no"||answer().match==="no")){
+          update.reconstruction=update.support=v==="no"?"no":"";
+        }
+        storeAnswer(update);
+        if(k==="match")renderFields();
+      };
+      label.append(radio," "+title);fs.append(label);
+    }
+    if(k==="match"&&answer().match==="no"){
+      const p=document.createElement("p");p.className="hint";
+      p.textContent="This finding misses the known change, so the other two ratings for that change are recorded as No.";fs.append(p);
+    }
+    box.append(fs);
+  }
+}
+function showCase(n){
+  index=n;const item=current();
+  $("position").textContent="Case "+(n+1)+" of "+cases.length;
+  $("title").textContent=item.title;$("change").textContent=item.change;
+  $("model").hidden=!item.finding;$("finding").textContent=item.finding||"";
+  showQuotes($("cited"),(item.citations||[]).map(i=>item.posts[i]));
+  showQuotes($("posts"),item.posts);$("archive").open=!item.finding;
+  $("ratingHeading").textContent=item.finding?"Rate the AI’s finding":"Rate the available clues";
+  $("reason").value=answer().reason||"";$("saved").textContent="";
+  $("previous").disabled=n===0;$("next").disabled=n===cases.length-1;
+  renderFields();progress();screen("work");
+}
+$("reason").oninput=()=>storeAnswer({reason:$("reason").value});
+$("previous").onclick=()=>showCase(index-1);$("next").onclick=()=>showCase(index+1);
+$("instructions").onclick=()=>{$("start").textContent="Return to this case";screen("intro");};
+$("start").onclick=()=>showCase(index);
+$("revise").onclick=()=>showCase(0);
+$("finish").onclick=()=>{
+  if(!valid(current(),answer()))return;
+  storeAnswer({},true);
+  for(let j=1;j<=cases.length;j++){
+    const n=(index+j)%cases.length;
+    if(!complete(answers[cases[n].id])){showCase(n);return;}
+  }
+  screen("done");
+};
+$("export").onclick=()=>{
+  if(!cases.every(c=>complete(answers[c.id])&&valid(c,answers[c.id])))return;
+  const output={assignment:"reviewer-calibration",version,complete:true,responses:answers};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:"application/json"}));
+  const link=document.createElement("a");link.href=url;link.download="reviewer-calibration-answers.json";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $("downloadStatus").textContent="Send the downloaded file to your organiser to complete the hand-in.";
+};
+$("login").onsubmit=async event=>{
+  event.preventDefault();if($("unlock").disabled)return;
+  $("unlock").disabled=true;$("error").textContent="Unlocking…";
+  try{
+    const bytes=Uint8Array.from(atob($("payload").textContent),c=>c.charCodeAt(0));
+    const secret=await crypto.subtle.importKey("raw",new TextEncoder().encode($("password").value.trim()),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:bytes.subarray(0,16),iterations:600000,hash:"SHA-256"},secret,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.subarray(16,28)},key,bytes.subarray(28));
+    cases=JSON.parse(new TextDecoder().decode(plain));
+  }catch{$("error").textContent="Could not unlock this page. Check your calibration passphrase.";$("unlock").disabled=false;return;}
+  $("password").value="";$("payload").remove();$("error").textContent="";
+  try{
+    const existing=JSON.parse(localStorage.getItem(storageKey)||"{}");
+    for(const item of cases){
+      const a=existing?.[item.id];if(!a||typeof a!=="object")continue;
+      answers[item.id]={...a,done:complete(a)&&valid(item,a)};
+    }
+  }catch{$("storageWarning").hidden=false;}
+  if(cases.every(c=>complete(answers[c.id]))){progress();screen("done");}
+  else if(Object.keys(answers).length){const draft=cases.findIndex(c=>answers[c.id]&&!complete(answers[c.id]));showCase(draft>=0?draft:cases.findIndex(c=>!complete(answers[c.id])));}
+  else{progress();screen("intro");}
+};
+if(!globalThis.crypto?.subtle){$("unlock").disabled=true;$("error").textContent="Use a current browser and open this page over HTTPS or directly as a local file.";}
+</script></body></html>
