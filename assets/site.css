@@ -54,6 +54,12 @@ button{color:var(--plum)}
 .contact-copy>p+p{margin-top:clamp(18px,2vw,28px)}
 .foot{border-top:1px solid var(--plum);margin-top:clamp(42px,6vw,90px);padding-block:22px 30px;display:flex;align-items:center;justify-content:space-between;color:var(--soft);}
 .foot img{display:block;width:calc(clamp(175px,18vw,200px) / var(--layout-scale));max-width:100%}
+/* Logo on the left, fiscal sponsor disclaimer in small text on the right. */
+.foot>div{display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,4vw,56px);width:100%}
+.foot>div>a{flex:none}
+.foot p{margin:0;max-width:64ch;font-size:.72em;line-height:1.45;text-align:right;text-wrap:balance}
+.foot .nowrap{white-space:nowrap}
+@media(max-width:650px){.foot>div{flex-direction:column;align-items:flex-start;gap:12px}.foot p{text-align:left}}
 
 /* Scale the complete two-column composition together, including the swan. */
 @media screen and (min-width:651px) {
