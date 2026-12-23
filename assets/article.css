@@ -6,7 +6,7 @@
   --line: #c4bbc1;
   --wash: #eae5e7;
   --heading: Baskerville, "Iowan Old Style", Georgia, serif;
-  --reading: Georgia, serif;
+  --reading: "Times New Roman", Times, serif;
   --sans: "Helvetica Neue", Arial, sans-serif;
   --measure: 41rem;
   color: var(--ink);
